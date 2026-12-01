@@ -125,18 +125,15 @@ class BMSBoard:
         # //write balance state to register
         cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_CTRL,bitmask,true) 
 
-
         # UG: cpp code does this - reading only. But, then again ignoring the reply
         cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_TIME,1,false) 
         cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_CTRL,1,false) 
-
-
 
 class BMSBus:
 
     def __init__(self,device_name,logger):
         self.logger = logger
-        self.device = Device(device_name)
+        self.device = Device(device_name, mode='b') # binary mode
         self.log("info", "Initializing BMSBus on Device {}".format(device_name))
         self.device.baudrate = 612500
         self.device.open()
@@ -162,11 +159,10 @@ class BMSBus:
 
     def send_and_receive_reply_to(self,destination, command, param, isWrite = False):
         dest = 2*destination +1 if isWrite else 2*destination
-        payload = bytearray([dest, command, param])
-        if isWrite:  # original code was doing weird things that I think amounted to nothing. So I simplified.
+        payload = bytes([dest, command, param])
+        if isWrite:
             crc = genCRC(payload)
-            # isWrite, therefore adding CRC = {}".format(crc))
-            payload.append(crc)
+            payload += bytes([crc])
         self.device.write(payload)
         self.log("debug", "Sent: {}".format(hex(payload)))
         time.sleep(0.02)
@@ -174,11 +170,3 @@ class BMSBus:
         if isWrite and genCRC(reply) != 0:
             self.log("error","CRC error: Reply to {} was {}".format(hex(payload), hex(reply)))
         return(reply)
-
-
-# def test_crc():
-#     a = [10,10,10,51]
-#     print(genCRC(a))
-
-#test_crc()
-
