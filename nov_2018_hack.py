@@ -68,7 +68,7 @@ while True:
     else:
       print("All good, keeping charger on.")
   else:
-    if global_max < MAX_CELL_VOLT_IN and global_max_t < MAX_TEMP:
+    if global_max_volt < MAX_CELL_VOLT_IN and global_max_t < MAX_TEMP:
       print("--> Restarting MPPT CHARGERS because max is below {} and temp is ok too.".format(MAX_CELL_VOLT_IN))
       mppt_status = 1
     else:
