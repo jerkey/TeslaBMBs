@@ -143,6 +143,24 @@ class BMSBus:
         self.logger.log(cat,s)
 
     def findBoards(self):
+        number_of_unset_boards = 0
+        finished_finding_unset_boards = False
+        while finished_finding_unset_boards == False:
+            r = self.send_and_receive_reply_to(0,0,1)
+            if (len(r) == 5):
+                number_of_unset_boards += 1
+                print('board 0 replies with {}, setting ID to {}'.format(r, number_of_unset_boards))
+                self.send_and_receive_reply_to(0x0, 0x3B, 0x80 + number_of_unset_boards, isWrite=True)
+            elif r[0] == 0 and r[1] == 0 and r[2] == 1 and len(r) == 3:
+                print('finished_finding_unset_boards, number_of_unset_boards = {}'.format(number_of_unset_boards))
+                finished_finding_unset_boards = True
+            else:
+                print('UNEXPECTED: reply was {} length {}'.format(r, len(r)))
+        if number_of_unset_boards != 0:
+            print('WARNING!  if number_of_unset_boards differs from total nuber of boards you have, there may be multiple boards with the same ID.')
+            print('You should manually confirm the IDs of all boards in your system, since some were already set before we started.')
+            print('TODO: rewrite this program to assign board IDs differently, reset all IDs first, or make this warning more clear')
+
         self.boards = []
         for i in range(1,62):
             r = self.send_and_receive_reply_to(i,0,1)
@@ -154,6 +172,7 @@ class BMSBus:
                 self.log("debug","BMSBoard {} responded to init with {}".format(i,hex(r)))
                 self.boards.append(BMSBoard(self,i,self.logger))
             time.sleep(0.005)
+        print('number of boards found in total: {}'.format(len(self.boards)))
         for board in self.boards:
             board.update()
 
