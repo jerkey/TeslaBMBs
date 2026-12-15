@@ -69,11 +69,14 @@ class BMSBoard:
         s += "Alerts: {}, Faults: {} ".format(self.alerts, self.faults)
         s += " (Over Voltage: {}, Under: {})".format(self.cov_faults, self.cuv_faults)
         s += ", Voltages = "+"".join("{0:.4f}V ".format(v) for v in self.cellVolt)
+        moduleVolt_error = self.moduleVolt - sum(self.cellVolt)
+        if abs(moduleVolt_error) > 0.5:
+            s += ", Alert! voltage total off by {0:.2f}V".format()
         s += ", Temps = {0:.2f}C {1:.2f}C".format(self.temperatures[0],self.temperatures[1])
         return s
 
     def csv_list(self):
-        list = [self.address, self.alerts, self.faults, self.cov_faults, self.cuv_faults]
+        list = [self.address, self.alerts, self.faults, self.cov_faults, self.cuv_faults, self.moduleVolt]
         return(list+self.cellVolt+self.temperatures)
 
     def update(self):

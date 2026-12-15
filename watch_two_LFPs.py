@@ -41,12 +41,12 @@ class MyLog:
 
   def log(self,cat,s):
     line = "{}, {}, {}\n".format(time_stamp(),cat,s)
-    self.out.write(line)    
+    self.out.write(line)
     if not cat == "debug" and not cat == "info":
        print(line)
 
   def record_row(self,row):
-    self.stats.write(",".join([str(x) for x in row]))   
+    self.stats.write(",".join([str(x) for x in row])+'\n')
 
 log = MyLog()
 bus = BMSBus(None,log) # First parameter is FTDI device, None for autodetect
