@@ -120,17 +120,18 @@ class BMSBoard:
         # It should just be bypassing the cell with the HIGHEST voltage, no? 
         bitmask = 0
         for i in range(0,5):
-            if self.voltages[i] > v:
+            if self.cellVolt[i] > v:
                 bitmask += 2**i
         # //5 second balance limit, if not triggered to balance it will stop after 5 seconds
-        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_TIME,5,true) 
+        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_TIME,5,True)
 
         # //write balance state to register
-        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_CTRL,bitmask,true) 
+        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_CTRL,bitmask,True)
 
         # UG: cpp code does this - reading only. But, then again ignoring the reply
-        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_TIME,1,false) 
-        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_CTRL,1,false) 
+        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_TIME,1,False)
+        cpp_ignores_reply = self.send_and_receive_reply(REG_BAL_CTRL,1,False)
+        return bitmask
 
 class BMSBus:
 

@@ -12,6 +12,7 @@ import time
 
 MIN_CELL_VOLT = 2.75
 MAX_CELL_VOLT = 3.65
+BALANCE_CELL_V = 3.40
 
 MAX_TEMP = 60
 
@@ -77,6 +78,8 @@ while True:
     if (board_max_temp > MAX_TEMP):
       reasons_to_open_contactor += 1
       print('Alert! board_max_temp is {}'.format(board_max_temp),end='  ')
+    if not board_min_volt > BALANCE_CELL_V:
+        print(' {:06b}'.format(board.balance_cells_above_voltage(BALANCE_CELL_V))[::-1], end='') # print bitmask (LSB first)
     match board_state[board.address]:
         case 'UNCHECKED':
             if reasons_to_open_contactor == 0:
