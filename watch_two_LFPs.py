@@ -93,6 +93,6 @@ while True:
                 board_state[board.address] = 'OPENED'
 
     print(board_state[board.address] + '	' + str(board))
-  poker.poke(b'')
+    poker.poke(b'')
   check_safety(bus)
   time.sleep(1)
