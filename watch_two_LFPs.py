@@ -7,6 +7,7 @@ from netpoker import Netpoker
 from tesla_bms import BMSBus
 from tesla_bms import BMSBoard
 #from relay import Relay
+from readserialline import Ampmeter
 
 import time
 
@@ -54,6 +55,7 @@ log = MyLog()
 poker = Netpoker('172.16.0.1', 2222)
 bus = BMSBus(None,log) # First parameter is FTDI device, None for autodetect
 #mppt = Relay(2)
+ampmeter = Ampmeter('/dev/serial/by-id/usb-Arduino_LLC_Arduino_Micro-if00')
 
 board_state = ['UNCHECKED' for x in range(62 + 1)]   # list of boards #1 - #62
 
@@ -91,7 +93,7 @@ while True:
             if reasons_to_open_contactor != 0:  # there was a problem, we must open contactors
                 poker.poke(CONTACTOR_OPEN_COMMANDS[board.address])
                 board_state[board.address] = 'OPENED'
-
+    print(ampmeter.read(), end='	')
     print(board_state[board.address] + '	' + str(board))
     poker.poke(b'')
   check_safety(bus)
